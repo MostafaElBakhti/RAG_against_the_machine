@@ -1,26 +1,17 @@
-# import ast
-# from src.chunker import line_starts
+from markdown_it import MarkdownIt
 
-# content = "x = 1\ry = 2\rz = 3"
+content = """# Installation
 
-# tree = ast.parse(content)
+Install the dependencies.
 
-# for node in tree.body:
-#     print(node.lineno)
+## Usage
 
-# print(line_starts(content))
+Run the application.
+"""
 
-from pathlib import Path
+parser = MarkdownIt("commonmark")
 
-file_path = Path("newline_test.txt")
+tokens = parser.parse(content)
 
-file_path.write_bytes(b"x = 1\r\ny = 2")
-
-with file_path.open("r", encoding="utf-8", newline="") as file:
-    content = file.read()
-
-print(repr(content))
-print(len(content))
-
-print(repr(content))
-print(len(content))
+for token in tokens:
+    print(token.type, token.map)

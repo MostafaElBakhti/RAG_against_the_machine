@@ -2,7 +2,8 @@
 __pycache__/
 *.py[cod]
 *$py.class
-
+/subject
+/data
 # Virtual environments
 .venv/
 venv/
