@@ -29,9 +29,13 @@ def index(max_chunk_size: int = 2000) -> None:
         if not file_path.is_file():
             continue
         
-        try :
+        try:
             content = file_path.read_text(encoding="utf-8")
-        except (OSError , UnicodeDecodeError) as error :
+
+        except UnicodeDecodeError:
+            continue
+
+        except OSError as error:
             print(f"Cannot read {file_path}: {error}")
             continue
         
@@ -48,6 +52,22 @@ def index(max_chunk_size: int = 2000) -> None:
             ranges = generic_text_chunks(content, max_chunk_size)
             
         for start, end in ranges:
+            
+            # assert "".join(
+            #     content[start:end] for start, end in ranges
+            # ) == content
+
+            # assert all(
+            #     0 <= start < end <= len(content)
+            #     and end - start <= max_chunk_size
+            #     for start, end in ranges
+            # )
+
+            # assert all(
+            #     ranges[i][1] == ranges[i + 1][0]
+            #     for i in range(len(ranges) - 1)
+            # )
+            
             chunk = content[start:end]
 
             source = MinimalSource(
@@ -67,11 +87,12 @@ def index(max_chunk_size: int = 2000) -> None:
             # print(f"File: {file_path}")
             # print(f"Start: {start}, End: {end}")
             # print(chunk)
-    for chunk in chunks:
-        print(chunk.model_dump())
+    # for chunk in chunks:
+    #     print(chunk.model_dump())
 
     print(f"chunks length: {len(chunks)}")
-    print("*" * 30)
+    print(chunks[0].model_dump())
+    # print("*" * 30)
 
 
 if __name__ == "__main__":
