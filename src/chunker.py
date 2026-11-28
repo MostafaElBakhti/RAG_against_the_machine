@@ -1,5 +1,7 @@
 import ast
 import sys
+from markdown_it import MarkdownIt
+
 
 def validate_chunk_size(max_chunk_size: int) -> None:
     if not 1 <= max_chunk_size <= 2000:
@@ -148,14 +150,89 @@ def python_chunks(
     return pack_ranges(content, ranges, max_chunk_size)
 
 
-
 def markdown_chunks(
     content: str, max_chunk_size: int
 ) -> list[tuple[int, int]]:
-    """Split Markdown content using structural boundaries."""
+    """Split Markdown content using its structural boundaries."""
+
+    validate_chunk_size(max_chunk_size)
+
+    parser = MarkdownIt("commonmark")
+    tokens = parser.parse(content)
+
+    starts = line_starts(content)
+    cuts: set[int] = {0, len(content)}
+
+    previous_type = None
+
+    for token in tokens:
+        if token.map is None:
+            continue
+
+        if token.level != 0:
+            continue
+
+        start = starts[token.map[0]]
+        end = starts[token.map[1]]
+
+        if not (
+            previous_type == "heading_open"
+            and token.type == "paragraph_open"
+        ):
+            cuts.add(start)
+
+        if token.type == "fence":
+            cuts.add(end)
+
+        previous_type = token.type
+
+    sorted_cuts = sorted(cuts)
+
+    ranges: list[tuple[int, int]] = []
+
+    for i in range(len(sorted_cuts) - 1):
+        start = sorted_cuts[i]
+        end = sorted_cuts[i + 1]
+
+        ranges.append((start, end))
+
+    return pack_ranges(content, ranges, max_chunk_size)
+
+
+
+def generic_text_chunks(
+    content: str, max_chunk_size: int
+) -> list[tuple[int, int]]:
+    """Split generic text using blank-line boundaries."""
 
     validate_chunk_size(max_chunk_size)
 
     starts = line_starts(content)
-
     cuts: set[int] = {0, len(content)}
+
+    previous_blank = False
+
+    for i in range(len(starts) - 1):
+        start = starts[i]
+        end = starts[i + 1]
+
+        line = content[start:end]
+
+        is_blank = line.strip() == ""
+
+        if previous_blank and not is_blank:
+            cuts.add(start)
+
+        previous_blank = is_blank
+
+    sorted_cuts = sorted(cuts)
+
+    ranges: list[tuple[int, int]] = []
+
+    for i in range(len(sorted_cuts) - 1):
+        start = sorted_cuts[i]
+        end = sorted_cuts[i + 1]
+
+        ranges.append((start, end))
+
+    return pack_ranges(content, ranges, max_chunk_size)

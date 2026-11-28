@@ -1,17 +1,35 @@
-from markdown_it import MarkdownIt
+from src.chunker import generic_text_chunks
 
-content = """# Installation
+tests = {
+    "Empty content": "",
+    "Whitespace only": "  \n\n\t\n",
+    "Leading blank lines": "\n\nHello\n",
+    "Trailing blank lines": "Hello\n\n\n",
+    "No blank lines": "Line one\nLine two\nLine three",
+    "Oversized line": "abcdefghijklmnopqrstuvwxyz",
+    "Unicode": "Café\n\nBonjour 🌍\n",
+    "CRLF": "Hello\r\n\r\nWorld\r\n",
+    "CR": "Hello\r\rWorld\r",
+}
 
-Install the dependencies.
+max_size = 10
 
-## Usage
+for name, content in tests.items():
+    print("\nTest:", name)
 
-Run the application.
-"""
+    ranges = generic_text_chunks(content, max_size)
 
-parser = MarkdownIt("commonmark")
+    for start, end in ranges:
+        print(start, end, repr(content[start:end]))
 
-tokens = parser.parse(content)
+    assert "".join(
+        content[start:end] for start, end in ranges
+    ) == content
 
-for token in tokens:
-    print(token.type, token.map)
+    assert all(
+        0 <= start < end <= len(content)
+        and end - start <= max_size
+        for start, end in ranges
+    )
+
+    print("Test passed")

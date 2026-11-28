@@ -2,8 +2,12 @@ import fire
 import sys
 from pathlib import Path
 from .models import MinimalSource, Chunk
-from .chunker import fixed_size_chunks,validate_chunk_size
-
+from .chunker import (
+    validate_chunk_size,
+    python_chunks,
+    markdown_chunks,
+    generic_text_chunks,
+)
 
 def index(max_chunk_size: int = 2000) -> None:
     directory = Path("data/raw")
@@ -22,9 +26,6 @@ def index(max_chunk_size: int = 2000) -> None:
 
     for file_path in directory.rglob("*"):
         
-        if file_path.suffix not in (".py", ".md", ".txt"):
-            continue
-        
         if not file_path.is_file():
             continue
         
@@ -33,11 +34,20 @@ def index(max_chunk_size: int = 2000) -> None:
         except (OSError , UnicodeDecodeError) as error :
             print(f"Cannot read {file_path}: {error}")
             continue
-        # for start in range(0, len(content), max_chunk_size):
-        #     end = min(start + max_chunk_size, len(content))
-        #     chunk = content[start:end]
+        
+        if "\x00" in content or not content.strip():
+            continue
+
+        if file_path.suffix.lower() == ".py":
+            ranges = python_chunks(content, max_chunk_size)
+
+        elif file_path.suffix.lower() == ".md":
+            ranges = markdown_chunks(content, max_chunk_size)
+
+        else:
+            ranges = generic_text_chunks(content, max_chunk_size)
             
-        for start , end in fixed_size_chunks(content, max_chunk_size):
+        for start, end in ranges:
             chunk = content[start:end]
 
             source = MinimalSource(
