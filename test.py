@@ -1,20 +1,40 @@
 import bm25s
-from src.tokenizer import tokenize
 
 documents = [
-    "GPU memory management",
-    "Python threading",
-    "GPU cache allocation"
+    "gpu memory gpu",
+    "python memory management",
+    "gpu cache"
 ]
 
-tokenized_corpus = [
-    tokenize(document) for document in documents
-]
-
-print(tokenized_corpus)
+tokens = bm25s.tokenize(
+    documents,
+    return_ids=False,
+    show_progress=False
+)
 
 retriever = bm25s.BM25()
+retriever.index(tokens)
 
-retriever.index(tokenized_corpus)
+query = "GPU cache"
 
-print("Index created successfully")
+query_tokens = bm25s.tokenize(
+    query,
+    return_ids=False,
+    show_progress=False
+)
+
+print(query_tokens)
+
+results, scores = retriever.retrieve(
+    query_tokens,
+    k=2
+)
+
+print(results)
+print(scores)
+
+for doc_id, score in zip(results[0], scores[0]):
+    print("Document ID:", doc_id)
+    print("Text:", documents[doc_id])
+    print("Score:", score)
+    print("-" * 40)

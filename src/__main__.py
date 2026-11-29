@@ -9,6 +9,7 @@ from .chunker import (
     markdown_chunks,
     generic_text_chunks,
 )
+from src.tokenizer import tokenize
 
 def index(max_chunk_size: int = 2000) -> None:
     directory = Path("data/raw")
@@ -54,21 +55,6 @@ def index(max_chunk_size: int = 2000) -> None:
             
         for start, end in ranges:
             
-            # assert "".join(
-            #     content[start:end] for start, end in ranges
-            # ) == content
-
-            # assert all(
-            #     0 <= start < end <= len(content)
-            #     and end - start <= max_chunk_size
-            #     for start, end in ranges
-            # )
-
-            # assert all(
-            #     ranges[i][1] == ranges[i + 1][0]
-            #     for i in range(len(ranges) - 1)
-            # )
-            
             chunk = content[start:end]
 
             source = MinimalSource(
@@ -82,22 +68,21 @@ def index(max_chunk_size: int = 2000) -> None:
                 text= chunk
             )
             chunks.append(indexed_chunk)
-           
-            # print(source.model_dump())
-            # print(indexed_chunk.model_dump())
-            # print(f"File: {file_path}")
-            # print(f"Start: {start}, End: {end}")
-            # print(chunk)
-    for chunk in chunks[:3]:
-        tokens = tokenize(chunk.text)
-
-        print("Original text:", chunk.text)
-        print("Tokens:", tokens)
-        print("-" * 30)
 
     print(f"chunks length: {len(chunks)}")
     # print(chunks[0].model_dump())
     # print("*" * 30)
+    documents = [item.text for item in chunks[:2]]
+
+    tokens = tokenize(documents)
+
+    for document, document_tokens in zip(documents, tokens):
+        print("Original text:", document)
+        print("Tokens:", document_tokens)
+        print("*" * 50)
+    # tokens = tokenize(test)
+    # print(tokens)
+    
 
 
 if __name__ == "__main__":
