@@ -1,7 +1,20 @@
+import bm25s
 from src.tokenizer import tokenize
 
-print(tokenize("Hello, World!"))
-print(tokenize("def get_model(model_name):"))
-print(tokenize("GPU GPU gpu"))
-print(tokenize(""))
-print(tokenize("!@#$"))
+documents = [
+    "GPU memory management",
+    "Python threading",
+    "GPU cache allocation"
+]
+
+tokenized_corpus = [
+    tokenize(document) for document in documents
+]
+
+print(tokenized_corpus)
+
+retriever = bm25s.BM25()
+
+retriever.index(tokenized_corpus)
+
+print("Index created successfully")
