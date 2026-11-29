@@ -2,6 +2,7 @@ import fire
 import sys
 from pathlib import Path
 from .models import MinimalSource, Chunk
+from .tokenizer import tokenize
 from .chunker import (
     validate_chunk_size,
     python_chunks,
@@ -87,11 +88,15 @@ def index(max_chunk_size: int = 2000) -> None:
             # print(f"File: {file_path}")
             # print(f"Start: {start}, End: {end}")
             # print(chunk)
-    # for chunk in chunks:
-    #     print(chunk.model_dump())
+    for chunk in chunks[:3]:
+        tokens = tokenize(chunk.text)
+
+        print("Original text:", chunk.text)
+        print("Tokens:", tokens)
+        print("-" * 30)
 
     print(f"chunks length: {len(chunks)}")
-    print(chunks[0].model_dump())
+    # print(chunks[0].model_dump())
     # print("*" * 30)
 
 
