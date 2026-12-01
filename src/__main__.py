@@ -73,10 +73,15 @@ def index(max_chunk_size: int = 2000) -> None:
 
     print(f"chunks length: {len(chunks)}")
 
-    documents = [item.text for item in chunks[:3]]
-    # print(*documents, sep="***************")
+    selected_chunks = chunks[:3]
+
+    documents = [item.text for item in selected_chunks]
+
     retriever = bm25_algo(documents)
-    retriever.save("data/processed/bm25")
+
+    chunk_dicts = [item.model_dump() for item in selected_chunks]
+
+    retriever.save("data/processed/bm25", corpus=chunk_dicts)
     # tokens = tokenize(documents)
     # retriever = bm25s.BM25()
     # retriever.index(tokens)

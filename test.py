@@ -1,31 +1,22 @@
 import bm25s
 
-retriever = bm25s.BM25.load("data/processed/bm25")
+retriever = bm25s.BM25.load(
+    "data/processed/bm25",
+    load_corpus=True
+)
 
-print(type(retriever))
-print(retriever.k1)
-print(retriever.b)
-print(retriever.scores["num_docs"])
+query = "google Meetup"
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+query_tokens = bm25s.tokenize(query)
+results, scores = retriever.retrieve(query_tokens, k=1)
+
+
+print(results['text'])
+# for result, score in zip(results[0], scores[0]):
+#     print("Score:", score)
+#     print("Text:", result["text"])
+#     print("Source:", result["source"])
+#     print("*" * 50)
 # import bm25s
 
 # # documents = [
