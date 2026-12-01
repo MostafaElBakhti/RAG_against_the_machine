@@ -9,7 +9,9 @@ from .chunker import (
     markdown_chunks,
     generic_text_chunks,
 )
+from src.bm25 import bm25_algo
 from src.tokenizer import tokenize
+import bm25s
 
 def index(max_chunk_size: int = 2000) -> None:
     directory = Path("data/raw")
@@ -70,18 +72,16 @@ def index(max_chunk_size: int = 2000) -> None:
             chunks.append(indexed_chunk)
 
     print(f"chunks length: {len(chunks)}")
-    # print(chunks[0].model_dump())
-    # print("*" * 30)
-    documents = [item.text for item in chunks[:2]]
 
-    tokens = tokenize(documents)
+    documents = [item.text for item in chunks[:3]]
+    # print(*documents, sep="***************")
+    retriever = bm25_algo(documents)
+    retriever.save("data/processed/bm25")
+    # tokens = tokenize(documents)
+    # retriever = bm25s.BM25()
+    # retriever.index(tokens)
 
-    for document, document_tokens in zip(documents, tokens):
-        print("Original text:", document)
-        print("Tokens:", document_tokens)
-        print("*" * 50)
-    # tokens = tokenize(test)
-    # print(tokens)
+    
     
 
 
