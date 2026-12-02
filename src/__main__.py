@@ -12,6 +12,7 @@ from .chunker import (
 from src.bm25 import bm25_algo
 from src.tokenizer import tokenize
 import bm25s
+from .retrieval import search
 
 def index(max_chunk_size: int = 2000) -> None:
     directory = Path("data/raw")
@@ -73,7 +74,7 @@ def index(max_chunk_size: int = 2000) -> None:
 
     print(f"chunks length: {len(chunks)}")
 
-    selected_chunks = chunks[:3]
+    selected_chunks = chunks
 
     documents = [item.text for item in selected_chunks]
 
@@ -82,6 +83,7 @@ def index(max_chunk_size: int = 2000) -> None:
     chunk_dicts = [item.model_dump() for item in selected_chunks]
 
     retriever.save("data/processed/bm25", corpus=chunk_dicts)
+
     # tokens = tokenize(documents)
     # retriever = bm25s.BM25()
     # retriever.index(tokens)
@@ -92,6 +94,7 @@ def index(max_chunk_size: int = 2000) -> None:
 
 if __name__ == "__main__":
     fire.Fire({
-        "index" : index
+        "index" : index,
+        "search": search
         })
 
