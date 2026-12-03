@@ -2,7 +2,6 @@ import fire
 import sys
 from pathlib import Path
 from .models import MinimalSource, Chunk
-from .tokenizer import tokenize
 from .chunker import (
     validate_chunk_size,
     python_chunks,
@@ -73,17 +72,9 @@ def index(max_chunk_size: int = 2000) -> None:
             chunks.append(indexed_chunk)
 
     print(f"chunks length: {len(chunks)}")
-
-    selected_chunks = chunks
-
-    documents = [item.text for item in selected_chunks]
-
-    retriever = bm25_algo(documents)
-
-    chunk_dicts = [item.model_dump() for item in selected_chunks]
-
-    retriever.save("data/processed/bm25", corpus=chunk_dicts)
-
+    print(chunks[:2])
+    # chunks_item = [item.text for item in chunks[:2] ]
+    # print(chunks_item)
     # tokens = tokenize(documents)
     # retriever = bm25s.BM25()
     # retriever.index(tokens)
@@ -98,3 +89,25 @@ if __name__ == "__main__":
         "search": search
         })
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # selected_chunks = chunks
+
+    # documents = [item.text for item in selected_chunks]
+
+    # retriever = bm25_algo(documents)
+
+    # chunk_dicts = [item.model_dump() for item in selected_chunks]
+
+    # retriever.save("data/processed/bm25", corpus=chunk_dicts)

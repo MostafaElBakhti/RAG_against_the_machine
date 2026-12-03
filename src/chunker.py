@@ -4,6 +4,11 @@ from markdown_it import MarkdownIt
 
 
 def validate_chunk_size(max_chunk_size: int) -> None:
+    """Validate the type and range of the chunk size."""
+
+    if type(max_chunk_size) is not int:
+        raise ValueError("max_chunk_size must be an integer")
+
     if not 1 <= max_chunk_size <= 2000:
         raise ValueError(
             "max_chunk_size must be between 1 and 2000"
