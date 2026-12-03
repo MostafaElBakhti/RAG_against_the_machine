@@ -1,25 +1,44 @@
 import sys
 import bm25s
-from .tokenizer import tokenize
-from .models import MinimalSource, MinimalSearchResults, StudentSearchResults
+from pathlib import Path
 
-def search(query: str, k: int = 5) -> None:
-    """Retrieve the top-k relevant chunks."""
+from .tokenizer import tokenize
+from .models import (
+    MinimalSource,
+    MinimalSearchResults,
+    StudentSearchResults,
+)
+
+
+def search(
+    query: str,
+    k: int = 5,
+    output_path: str = "data/output/search_results/search.json"
+) -> None:
+    """Retrieve the top-k relevant chunks and save the results."""
 
     if not isinstance(query, str):
-        print("Error: query must be a string")
+        print("Error: query must be a string", file=sys.stderr)
         return
 
     if not query.strip():
-        print("Error: query cannot be empty")
+        print("Error: query cannot be empty", file=sys.stderr)
         return
 
     if type(k) is not int:
-        print("Error: k must be an integer")
+        print("Error: k must be an integer", file=sys.stderr)
         return
 
     if k <= 0:
-        print("Error: k must be positive")
+        print("Error: k must be positive", file=sys.stderr)
+        return
+
+    if not isinstance(output_path, str):
+        print("Error: output_path must be a string", file=sys.stderr)
+        return
+
+    if not output_path.strip():
+        print("Error: output_path cannot be empty", file=sys.stderr)
         return
 
     try:
@@ -29,7 +48,8 @@ def search(query: str, k: int = 5) -> None:
         )
 
     except FileNotFoundError:
-        print("Error: Index not found. Run index first.")
+        print("Error: Index not found. Run index first.",
+              file=sys.stderr)
         return
 
     except (OSError, ValueError, KeyError) as error:
@@ -38,27 +58,29 @@ def search(query: str, k: int = 5) -> None:
         return
 
     if retriever.corpus is None:
-        print("Error: Saved corpus is missing")
+        print("Error: Saved corpus is missing", file=sys.stderr)
         return
 
     if len(retriever.corpus) != retriever.scores["num_docs"]:
-        print("Error: Index and corpus size mismatch")
+        print("Error: Index and corpus size mismatch",
+              file=sys.stderr)
         return
 
     if k > retriever.scores["num_docs"]:
-        print("Error: k exceeds the number of indexed documents")
-        return
-
-    query_tokens = tokenize(query)
-
-    if not any(
-        word and word in retriever.vocab_dict
-        for word in query_tokens.vocab
-    ):
-        print("No matching query terms found")
+        print("Error: k exceeds the number of indexed documents",
+              file=sys.stderr)
         return
 
     try:
+        query_tokens = tokenize(query)
+
+        if not any(
+            word and word in retriever.vocab_dict
+            for word in query_tokens.vocab
+        ):
+            print("No matching query terms found", file=sys.stderr)
+            return
+
         results, scores = retriever.retrieve(
             query_tokens,
             k=k
@@ -68,30 +90,32 @@ def search(query: str, k: int = 5) -> None:
             MinimalSource.model_validate(item["source"])
             for item in results[0]
         ]
-        # list[MinimalSource]
 
         search_result = MinimalSearchResults(
-            question=query, 
+            question=query,
             retrieved_sources=sources
-            )
+        )
 
         student_search_result = StudentSearchResults(
-            search_results= [search_result] ,
+            search_results=[search_result],
             k=k
         )
-        print(student_search_result)
+
+        json_output = student_search_result.model_dump_json(indent=4)
+
     except (ValueError, TypeError, IndexError, KeyError) as error:
-        print(f"Error: Retrieval failed: {error}")
+        print(f"Error: Retrieval failed: {error}",
+              file=sys.stderr)
         return
 
-    print(search_result)
+    try:
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json_output, encoding="utf-8")
 
-    # for result, score in zip(results[0],scores[0] ):
-    #     print("the text is : ", result["text"])
-    #     print("the source is :", result["source"])
-    #     print("the score is :", score)
-    #     print(sources)
-    #     print(type(sources))
-    #     print(type(sources[0]))
-    #     print("*" * 60)
+    except (OSError, ValueError) as error:
+        print(f"Error: Cannot save search results: {error}",
+              file=sys.stderr)
+        return
 
+    print(f"Search results saved to {path}")

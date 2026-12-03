@@ -1,0 +1,21 @@
+{
+    "search_results": [
+        {
+            "question_id": "c463c825-10f0-43aa-97cd-929eb241a65c",
+            "question": "GPU memory",
+            "retrieved_sources": [
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/deployment/frameworks/helm.md",
+                    "first_character_index": 5577,
+                    "last_character_index": 6378
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/chart-helm/templates/_helpers.tpl",
+                    "first_character_index": 1749,
+                    "last_character_index": 3225
+                }
+            ]
+        }
+    ],
+    "k": 2
+}
