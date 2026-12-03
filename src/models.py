@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+import uuid
 
 class MinimalSource(BaseModel):
     file_path: str
@@ -8,3 +9,15 @@ class MinimalSource(BaseModel):
 class Chunk(BaseModel):
     source : MinimalSource
     text: str
+
+def gen_id():
+    return str(uuid.uuid4())
+
+class MinimalSearchResults(BaseModel):
+    question_id: str = Field(default_factory=gen_id)
+    question: str
+    retrieved_sources: list[MinimalSource]
+
+class StudentSearchResults(BaseModel):
+    search_results: list[MinimalSearchResults]
+    k: int

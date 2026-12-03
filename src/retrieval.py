@@ -1,7 +1,7 @@
 import sys
 import bm25s
 from .tokenizer import tokenize
-from pydantic import ValidationError
+from .models import MinimalSource, MinimalSearchResults, StudentSearchResults
 
 def search(query: str, k: int = 5) -> None:
     """Retrieve the top-k relevant chunks."""
@@ -68,13 +68,30 @@ def search(query: str, k: int = 5) -> None:
             MinimalSource.model_validate(item["source"])
             for item in results[0]
         ]
+        # list[MinimalSource]
 
+        search_result = MinimalSearchResults(
+            question=query, 
+            retrieved_sources=sources
+            )
+
+        student_search_result = StudentSearchResults(
+            search_results= [search_result] ,
+            k=k
+        )
+        print(student_search_result)
     except (ValueError, TypeError, IndexError, KeyError) as error:
         print(f"Error: Retrieval failed: {error}")
         return
 
-for result, score in zip(results[0],scores[0] ):
-    print("the text is : ", result["text"])
-    print("the source is :", result["source"])
-    print("the score is :", score)
-    print("*" * 60)
+    print(search_result)
+
+    # for result, score in zip(results[0],scores[0] ):
+    #     print("the text is : ", result["text"])
+    #     print("the source is :", result["source"])
+    #     print("the score is :", score)
+    #     print(sources)
+    #     print(type(sources))
+    #     print(type(sources[0]))
+    #     print("*" * 60)
+
