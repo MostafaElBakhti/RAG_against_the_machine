@@ -1,12 +1,13 @@
 import sys
 import bm25s
 from pathlib import Path
-
+from pydantic import ValidationError
 from .tokenizer import tokenize
 from .models import (
     MinimalSource,
     MinimalSearchResults,
     StudentSearchResults,
+    RagDataset
 )
 
 def load_index(index_path: str) -> bm25s.BM25 | None:
@@ -73,12 +74,13 @@ def retrieve_sources(
             for item in results[0]
         ]
 
-        return sources
 
     except (ValueError, TypeError, IndexError, KeyError) as error:
         print(f"Error: Retrieval failed: {error}",
               file=sys.stderr)
         return None
+
+    return sources
     
     
 def save_results(
@@ -163,3 +165,77 @@ def search(
         print(f"Error: Retrieval failed: {error}",
               file=sys.stderr)
         return
+
+
+
+def load_dataset(dataset_pathdataset_path: str) -> RagDataset | None:
+
+    if not isinstance(dataset_path, str):
+        print("Error: dataset_path must be a string")
+        return None
+
+    if not dataset_path.strip():
+        print("Error: dataset_path cannot be empty")
+        return None
+
+    try :
+        path = Path(dataset_path)
+        output = path.read_text(encoding="utf-8")
+        # print(output)
+        rag_dataset = RagDataset.model_validate_json(output)
+    except (OSError, UnicodeDecodeError, ValidationError) as error:
+        print(f"error {error}")
+        return None
+
+    return rag_dataset
+    
+
+# test = load_dataset("data/datasets_public/public/UnansweredQuestions/dataset_docs_public.json")
+# print(test)
+
+
+def search_dataset(
+    dataset_path: str,
+    k: int = 5,
+    save_directory: str = "data/output/search_results/UnansweredQuestions",
+    index_path: str = "data/processed/bm25"
+) -> None:
+
+    # i will skip validation now 
+    dataset = load_dataset(dataset_path)
+    if dataset is None:
+        return 
+
+    if not dataset.rag_questions:
+        print("Error: dataset is empty")
+        return
+    print(len(dataset.rag_questions))
+
+    retriever = load_index(index_path)
+    if retriever is None :
+        return 
+    if k > retriever.scores["num_docs"]:
+        return
+
+    print(retriever.scores["num_docs"])
+    search_results: list[MinimalSearchResults] = []
+    for question in dataset.rag_questions:
+        question_text = question.question
+        sources = retrieve_sources(retriever,question_text,k)   
+        if sources is None:
+            print(f"error {question.question_id}")
+            return 
+        search_result = MinimalSearchResults(
+            question_id=question.question_id,
+            question=question_text,
+            retrieved_sources=sources
+        )        
+        print(question_text)
+        search_results.append(search_result)
+        print(len(sources))
+    
+    print(len(search_results))
+
+    student_search_results = StudentSearchResults(search_results=search_results, k=k)
+    output_path = Path(save_directory) / Path(dataset_path).name
+    print(output_path)

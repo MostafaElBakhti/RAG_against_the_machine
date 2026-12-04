@@ -21,3 +21,16 @@ class MinimalSearchResults(BaseModel):
 class StudentSearchResults(BaseModel):
     search_results: list[MinimalSearchResults]
     k: int
+
+
+class UnansweredQuestion(BaseModel):
+    question_id: str = Field(default_factory=gen_id)
+    question: str
+
+class AnsweredQuestion(UnansweredQuestion):
+    sources: list[MinimalSource]
+    answer: str
+
+
+class RagDataset(BaseModel):
+    rag_questions: list[AnsweredQuestion | UnansweredQuestion]

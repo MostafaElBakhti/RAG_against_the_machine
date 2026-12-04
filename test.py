@@ -31,6 +31,7 @@
 
 import sys
 
+
 print("Program started")
 print("Error: Invalid argument")
 print("Program finished")
