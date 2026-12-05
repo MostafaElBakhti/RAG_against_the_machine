@@ -62,7 +62,7 @@ def retrieve_sources(
         ):
             print("No matching query terms found",
                   file=sys.stderr)
-            return None
+            return []
 
         results, _ = retriever.retrieve(
             query_tokens,
@@ -168,7 +168,7 @@ def search(
 
 
 
-def load_dataset(dataset_pathdataset_path: str) -> RagDataset | None:
+def load_dataset(dataset_path: str) -> RagDataset | None:
 
     if not isinstance(dataset_path, str):
         print("Error: dataset_path must be a string")
@@ -239,3 +239,8 @@ def search_dataset(
     student_search_results = StudentSearchResults(search_results=search_results, k=k)
     output_path = Path(save_directory) / Path(dataset_path).name
     print(output_path)
+    saved = save_results(student_search_results, str(output_path))
+
+    if saved:
+        print(f"Processed questions: {len(search_results)}")
+        print(f"Results saved successfully: {output_path}")
