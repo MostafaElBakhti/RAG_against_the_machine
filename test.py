@@ -82,13 +82,33 @@ for item in unique_doc_tokens:
             doc_frequencies[token_id] += 1
             
 # print(doc_frequencies)
+n_docs = len(corpus_ids)
+idf = {}
+import math
+for token_id, df in doc_frequencies.items():
+    res = math.log(1 + ((n_docs - df + 0.5) / (df + 0.5)))
+    idf[token_id] = res
 
-# print(retriever.idf_method)
+# print(idf)
+# corpus_ids = [
+#     [0, 1, 0],
+#     [2, 1, 3],
+#     [0, 4]
+# ]
 
-# print(inspect.getsource(bm25s._select_idf_scorer))
+term_frequencies = []
+document_lengths = []
+k1 = 1.5
+saturated_term_frequencies = []
 
-idf_function = bm25s._select_idf_scorer(retriever.idf_method)
-
-print(idf_function)
-print(type(idf_function))
-print(inspect.getsource(idf_function))
+for item in corpus_ids:
+    token_counts = {}
+    document_lengths.append(len(item))
+    for num in item:
+        if num not in token_counts:
+            token_counts[num] = 1
+        else:
+            token_counts[num] += 1
+    term_frequencies.append(token_counts)
+print(term_frequencies)
+print(document_lengths)
