@@ -14,6 +14,9 @@ def validate_chunk_size(max_chunk_size: int) -> None:
             "max_chunk_size must be between 1 and 2000"
         )
 
+# TODO: Validate max_chunk_size here so direct calls reject invalid sizes.
+# TODO: Prefer whitespace boundaries to avoid splitting words or identifiers;
+# use a hard character split only when a single token exceeds the size limit.
 def fixed_size_chunks(
     content: str, max_chunk_size: int
 ) -> list[tuple[int, int]]:
@@ -107,6 +110,9 @@ def pack_ranges(
         
     return chunks
 
+# TODO: Call validate_chunk_size directly and let ValueError reach the caller,
+# as the other chunkers do. The current handler prints the error and continues
+# with an invalid size; leave error reporting and exiting to the CLI.
 def python_chunks(
     content: str, max_chunk_size: int
 ) -> list[tuple[int, int]]:
