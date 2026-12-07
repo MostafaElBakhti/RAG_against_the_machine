@@ -6,6 +6,7 @@ dependencies = [
     "bm25>=0.3.17",
     "bm25s>=0.3.17",
     "fire>=0.7.1",
+    "langchain-text-splitters>=1.1.3",
     "markdown-it-py>=4.3.0",
     "pydantic>=2.14.4",
 ]

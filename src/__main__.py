@@ -73,6 +73,9 @@ def index(max_chunk_size: int = 2000) -> None:
 
     print(f"chunks length: {len(chunks)}")
     print(chunks[:2])
+    documents = 
+
+
     # chunks_item = [item.text for item in chunks[:2] ]
     # print(chunks_item)
     # tokens = tokenize(documents)
