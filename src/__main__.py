@@ -8,9 +8,9 @@ from .chunker import (
     markdown_chunks,
     generic_text_chunks,
 )
-from src.bm25 import bm25_algo
+# from src.bm25 import bm25_algo
 from src.tokenizer import tokenize
-import bm25s
+# import bm25s
 from .retrieval import search
 
 def index(max_chunk_size: int = 2000) -> None:
@@ -72,10 +72,12 @@ def index(max_chunk_size: int = 2000) -> None:
             chunks.append(indexed_chunk)
 
     print(f"chunks length: {len(chunks)}")
-    print(chunks[:2])
-    documents = 
+    # print(chunks[:2])
+    documents = [item.text for item in chunks]
+    # print(documents[:2])
 
-
+    tokens = [tokenize(text) for text in documents]
+    print(tokens[:2])
     # chunks_item = [item.text for item in chunks[:2] ]
     # print(chunks_item)
     # tokens = tokenize(documents)
