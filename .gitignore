@@ -63,3 +63,10 @@ indexes/
 
 # Project subject PDF
 subject.pdf
+
+# Local grading materials and results
+/RAG_against_the_machine_name_removed.html
+/moulinette
+/moulinette-*
+/moulinette.zip
+/test/results.json
