@@ -13,6 +13,8 @@ import bm25s
     
 #     return retriever
 from collections import Counter
+import math
+
 tokens = [
     [ 'gpu' ,'contributing', 'align', 'vllm'],
     ['everyone', 'width', 'vllm', 'gpu'],
@@ -20,28 +22,99 @@ tokens = [
 ]
 
 def bm25_indexing(tokens: list[list[str]]):
-    term_frequencies = [dict(Counter(chunk)) for chunk in tokens]
-    [
-        {'gpu': 1, 'contributing': 1, 'align': 1, 'vllm': 1},
-        {'everyone': 1, 'width': 1, 'vllm': 1, 'gpu': 1},
-        {'everyone': 1, 'width': 1, 'vllm': 1}
-    ]
-    document_lengths = [len(chunk) for chunk in tokens]
-    # print(term_frequencies)
-    # print(document_lengths)
-    
+    term_fr = [dict(Counter(item)) for item in tokens]
+    # print(term_fr)
     document_frequencies = {}
-    for chunk in tokens:
-        for token in set(chunk):
+    for doc in tokens:
+        for token in set(doc):
             document_frequencies[token] = (
-                document_frequencies.get(token,0) + 1
+                document_frequencies.get(token, 0) + 1
             )
+
+    # print(document_frequencies)
+    document_lengths = [ len(chunk) for chunk in tokens ]
     document_count = len(tokens)
-    print(document_frequencies)
-    avgdl = (sum(document_lengths)) / document_count 
-    print(f"idf {avgdl}")
-    
-    # for token, frequencie in term_frequencies:
-        
+
+    avgdl = sum(document_lengths) / document_count if document_count else 0
+
+    # IDF measures how rare a word is across documents.
+    idf = {}
+    for token , df in document_frequencies.items():
+        idf[token] = math.log(
+            1 + (document_count - df + 0.5) / (df + 0.5)
+        )
+    # print(idf)
+
+
+
+    # /******************************
+    k1 = 1.5
+    b = 0.75
+    results = {}
+
+    for index, doc in enumerate(tokens):
+        doc_length = document_lengths[index]
+        for token, tf in term_fr[index].items() :
+
+            score = idf[token] * (
+                tf * (k1 + 1)
+                / (tf + k1 * (1 - b + b * doc_length / avgdl))
+            )
+            if token not in results:
+                results[token] = {}
+            results[token][index] = score
+
+    print(f"score {results}")
     
 bm25_indexing(tokens)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # term_frequencies = [dict(Counter(chunk)) for chunk in tokens]
+    # [
+    #     {'gpu': 1, 'contributing': 1, 'align': 1, 'vllm': 1},
+    #     {'everyone': 1, 'width': 1, 'vllm': 1, 'gpu': 1},
+    #     {'everyone': 1, 'width': 1, 'vllm': 1}
+    # ]
+    # document_lengths = [len(chunk) for chunk in tokens]
+    # # print(term_frequencies)
+    # # print(document_lengths)
+    
+    # document_frequencies = {}
+    # for chunk in tokens:
+    #     for token in set(chunk):
+    #         document_frequencies[token] = (
+    #             document_frequencies.get(token,0) + 1
+    #         )
+    # document_count = len(tokens)
+    # print(document_frequencies)
+    # avgdl = (sum(document_lengths)) / document_count 
+    # print(f"idf {avgdl}")
