@@ -14,6 +14,8 @@ import bm25s
 #     return retriever
 from collections import Counter
 import math
+from src.tokenizer import tokenize
+
 
 tokens = [
     [ 'gpu' ,'contributing', 'align', 'vllm'],
@@ -52,9 +54,10 @@ def bm25_indexing(tokens: list[list[str]]):
     b = 0.75
     results = {}
 
-    for index, doc in enumerate(tokens):
+    for index, token_counts in enumerate(term_fr):
         doc_length = document_lengths[index]
-        for token, tf in term_fr[index].items() :
+
+        for token, tf in token_counts.items():
 
             score = idf[token] * (
                 tf * (k1 + 1)
@@ -64,9 +67,25 @@ def bm25_indexing(tokens: list[list[str]]):
                 results[token] = {}
             results[token][index] = score
 
-    print(f"score {results}")
+    # print(f"score {results}")
+    return results
+
+
+def bm25_search(query , index) :
+    query_tokens = tokenize(query)
+    print(query_tokens)
+    document_scores = {}
+    for idx ,token in enumerate(query_tokens):
+        if token in index:
+            for id ,score in index[token].items():
+                print(id , score)
+
+
     
-bm25_indexing(tokens)
+index = bm25_indexing(tokens)
+query = "GPU width"
+
+bm25_search(query,index)
 
 
 
