@@ -15,6 +15,9 @@ import bm25s
 from collections import Counter
 import math
 from src.tokenizer import tokenize
+from src.models import BM25Index
+import json
+from pathlib import Path
 
 
 tokens = [
@@ -71,23 +74,34 @@ def bm25_indexing(tokens: list[list[str]]):
     return results
 
 
-def bm25_search(query , index) :
+def bm25_search(query , index, k: int = 5) :
     query_tokens = tokenize(query)
-    print(query_tokens)
+    # print(query_tokens)
     document_scores = {}
-    for idx ,token in enumerate(query_tokens):
+    for token in query_tokens:
         if token in index:
-            for id ,score in index[token].items():
-                print(id , score)
-
-
+            for document_id ,score in index[token].items():
+                document_scores[document_id] = (
+                    document_scores.get(document_id, 0) + score
+                )
     
-index = bm25_indexing(tokens)
-query = "GPU width"
+    document_scores_list = list(document_scores.items())
+    
+    sorted_document_scores = sorted(document_scores_list,key=lambda item: item[1]  ,reverse=True)
+    return sorted_document_scores[:k]
 
-bm25_search(query,index)
+
+# gpu      id     score
+# {'gpu': {0: 0.4515318708910997, 1: 0.4515318708910997}
+    
 
 
+def save_index(index: BM25Index, index_path: str) -> None:
+    """Save the BM25 index to a JSON file."""
+    path = Path(index_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        f.write(index.model_dump_json(indent=4))
 
 
 

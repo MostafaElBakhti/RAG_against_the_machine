@@ -34,3 +34,8 @@ class AnsweredQuestion(UnansweredQuestion):
 
 class RagDataset(BaseModel):
     rag_questions: list[AnsweredQuestion | UnansweredQuestion]
+
+
+class BM25Index(BaseModel):
+    scores: dict[str, dict[int, float]]
+    sources: list[MinimalSource]
