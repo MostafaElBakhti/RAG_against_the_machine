@@ -245,7 +245,9 @@
 #         print(f"Processed questions: {len(search_results)}")
 #         print(f"Results saved successfully: {output_path}")
 from src.bm25 import load_index, bm25_search, retrieve_sources, save_search_results
-from src.models import MinimalSearchResults, StudentSearchResults
+from src.models import MinimalSearchResults, StudentSearchResults, RagDataset
+from pathlib import Path
+from tqdm import tqdm
 
 def search(
     query: str,
@@ -267,3 +269,40 @@ def search(
     )
 
     save_search_results(student_search_res, output_path)
+    print(f"results saved successfully: {output_path}")
+
+def load_dataset(dataset_path: str) -> RagDataset:
+    path = Path(dataset_path)
+    content = path.read_text(encoding="utf-8")
+    return RagDataset.model_validate_json(content)
+
+def search_dataset(
+    dataset_path: str,
+    k: int = 5,
+    save_directory: str = "data/output/search_results/UnansweredQuestions",
+    index_path: str = "data/processed/custom_bm25/index.json"
+) -> None:
+
+    dataset = load_dataset(dataset_path)
+    index = load_index(index_path)
+
+    search_results: list[MinimalSearchResults] = []
+    for chunk in tqdm(dataset.rag_questions, desc="Retrieving sources"):
+        results = bm25_search(chunk.question, index.scores,k)
+        retrieved_sources = retrieve_sources(results, index)
+        minimal_search_result = MinimalSearchResults(
+            question_id=chunk.question_id,
+            question=chunk.question,
+            retrieved_sources= retrieved_sources
+        )
+        search_results.append(minimal_search_result)
+        # print(search_results)
+    # print(len(search_results))
+
+    student_search_result = StudentSearchResults(
+        search_results=search_results,
+        k=k
+    )
+    output_path = Path(save_directory) / Path(dataset_path).name
+    save_search_results(student_search_result, str(output_path))
+

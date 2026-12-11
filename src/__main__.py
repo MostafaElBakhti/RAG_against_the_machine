@@ -1,7 +1,7 @@
 import fire
 import sys
 from pathlib import Path
-from .models import MinimalSearchResults, MinimalSource, Chunk, BM25Index, StudentSearchResults
+from .models import MinimalSource, Chunk, BM25Index
 from .chunker import (
     validate_chunk_size,
     python_chunks,
@@ -9,14 +9,16 @@ from .chunker import (
     generic_text_chunks,
 )
 
-# from src.bm25 import bm25_algo
 from src.tokenizer import tokenize
-# import bm25s
-from .retrieval import search
-from .bm25 import bm25_indexing, bm25_search, save_index, retrieve_sources, save_search_results
+from .retrieval import search, search_dataset
+from .bm25 import bm25_indexing, save_index
 
-def index(max_chunk_size: int = 2000) -> None:
-    directory = Path("data/raw")
+def index(
+    max_chunk_size: int = 2000,
+    raw_directory: str = "data/raw",
+    index_path: str = "data/processed/custom_bm25/index.json"
+) -> None:
+    directory = Path(raw_directory)
 
     try:
         validate_chunk_size(max_chunk_size)
@@ -62,7 +64,8 @@ def index(max_chunk_size: int = 2000) -> None:
             chunk = content[start:end]
 
             source = MinimalSource(
-                file_path=str(file_path),
+                # file_path=str(file_path),
+                file_path=file_path.as_posix(),
                 first_character_index=start,
                 last_character_index=end
                 )
@@ -73,54 +76,22 @@ def index(max_chunk_size: int = 2000) -> None:
             )
             chunks.append(indexed_chunk)
 
-    # print(f"chunks length: {len(chunks)}")
-    # print(chunks[:2])
-    documents = [item.text for item in chunks[:2]]
-    # print(documents[:2])
-    sources = [item.source for item in chunks[:2]]
-    # print(sources[:2])
+    documents = [item.text for item in chunks]
+    sources = [item.source for item in chunks]
 
     tokens = [tokenize(text) for text in documents]
-    # print(tokens[:2])
     scores = bm25_indexing(tokens)
     index = BM25Index(scores=scores, sources=sources)
 
-    save_index(index, "data/processed/custom_bm25/index.json")
-    # print(index.model_dump_json(indent=4))
-
-    results = bm25_search("gpu cache", index.scores, k=5)
-
-
-    retrieved_sources = retrieve_sources(results, index)
-
-    print(retrieved_sources)
-
-    minimal_search_results = MinimalSearchResults(
-        question="gpu cache",
-        retrieved_sources=retrieved_sources
-    )
-
-    student_search_results = StudentSearchResults(
-        search_results=[minimal_search_results],
-        k=5
-    )
-
-    save_search_results(student_search_results, "data/processed/custom_bm25/search_results.json")
-    # print(retrieved_sources)
-    # chunks_item = [item.text for item in chunks[:2] ]
-    # print(chunks_item)
-    # tokens = tokenize(documents)
-    # retriever = bm25s.BM25()
-    # retriever.index(tokens)
-
-    
+    save_index(index, index_path)
     
 
 
 if __name__ == "__main__":
     fire.Fire({
         "index" : index,
-        "search": search
+        "search": search,
+        "search_dataset":search_dataset
         })
 
 

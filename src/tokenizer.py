@@ -29,6 +29,3 @@ def tokenize(text: str) -> list[str]:
 
     return tokens
 
-text = "hello world again , 1 "
-
-print(tokenize(text))

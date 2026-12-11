@@ -20,7 +20,7 @@ text = "C C++ C# x = 1"
 
 # def tokenize(text: str) -> list[str]:
 #     return re.findall(r"\w{2,}", text.lower())
-def tokenize(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+# def tokenize(text: str) -> list[str]:
+#     return re.findall(r"\w+", text.lower())
 
-print(tokenize(text))
+# print(tokenize(text))
