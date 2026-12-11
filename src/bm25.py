@@ -15,9 +15,10 @@ import bm25s
 from collections import Counter
 import math
 from src.tokenizer import tokenize
-from src.models import BM25Index
+from src.models import BM25Index, StudentSearchResults
 import json
 from pathlib import Path
+from src.models import MinimalSource
 
 
 tokens = [
@@ -105,10 +106,36 @@ def save_index(index: BM25Index, index_path: str) -> None:
 
 
 
+def retrieve_sources(
+    results: list[tuple[int, float]],
+    index: BM25Index
+) -> list[MinimalSource]:
+    """Convert ranked document IDs into source locations."""
+    retrieved_sources: list[MinimalSource] = []
+
+    for document_id, _ in results:
+        source = index.sources[document_id]
+        retrieved_sources.append(source)
+
+    return retrieved_sources
 
 
+def load_index(index_path: str) -> BM25Index:
+
+    path = Path(index_path)
+    content = path.read_text(encoding="utf-8")
+    return BM25Index.model_validate_json(content)
 
 
+def save_search_results(
+    results: StudentSearchResults,
+    output_path: str
+) -> None:
+    """Save the search results to a JSON file."""
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        f.write(results.model_dump_json(indent=4))
 
 
 

@@ -1,7 +1,7 @@
 import fire
 import sys
 from pathlib import Path
-from .models import MinimalSource, Chunk, BM25Index
+from .models import MinimalSearchResults, MinimalSource, Chunk, BM25Index, StudentSearchResults
 from .chunker import (
     validate_chunk_size,
     python_chunks,
@@ -13,7 +13,7 @@ from .chunker import (
 from src.tokenizer import tokenize
 # import bm25s
 from .retrieval import search
-from .bm25 import bm25_indexing, bm25_search, save_index
+from .bm25 import bm25_indexing, bm25_search, save_index, retrieve_sources, save_search_results
 
 def index(max_chunk_size: int = 2000) -> None:
     directory = Path("data/raw")
@@ -84,15 +84,28 @@ def index(max_chunk_size: int = 2000) -> None:
     # print(tokens[:2])
     scores = bm25_indexing(tokens)
     index = BM25Index(scores=scores, sources=sources)
+
     save_index(index, "data/processed/custom_bm25/index.json")
     # print(index.model_dump_json(indent=4))
+
     results = bm25_search("gpu cache", index.scores, k=5)
-    # retrieved_sources: list[MinimalSource] = []
 
-    # for document_id, score in results:
-    #     source = index.sources[document_id]
-    #     retrieved_sources.append(source)
 
+    retrieved_sources = retrieve_sources(results, index)
+
+    print(retrieved_sources)
+
+    minimal_search_results = MinimalSearchResults(
+        question="gpu cache",
+        retrieved_sources=retrieved_sources
+    )
+
+    student_search_results = StudentSearchResults(
+        search_results=[minimal_search_results],
+        k=5
+    )
+
+    save_search_results(student_search_results, "data/processed/custom_bm25/search_results.json")
     # print(retrieved_sources)
     # chunks_item = [item.text for item in chunks[:2] ]
     # print(chunks_item)
