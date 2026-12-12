@@ -3,15 +3,15 @@ import sys
 from pathlib import Path
 from .models import MinimalSource, Chunk, BM25Index
 from .chunker import (
-    validate_chunk_size,
     python_chunks,
     markdown_chunks,
     generic_text_chunks,
 )
-
+from .evaluation import evaluate
 from src.tokenizer import tokenize
 from .retrieval import search, search_dataset
 from .bm25 import bm25_indexing, save_index
+from .validation import validate_chunk_size
 
 def index(
     max_chunk_size: int = 2000,
@@ -88,11 +88,16 @@ def index(
 
 
 if __name__ == "__main__":
-    fire.Fire({
-        "index" : index,
-        "search": search,
-        "search_dataset":search_dataset
+    try:
+        fire.Fire({
+            "index": index,
+            "search": search,
+            "search_dataset": search_dataset,
+            "evaluate": evaluate
         })
+    except (ValueError, OSError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
 
 
 

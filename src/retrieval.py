@@ -249,12 +249,19 @@ from src.models import MinimalSearchResults, StudentSearchResults, RagDataset
 from pathlib import Path
 from tqdm import tqdm
 
+from src.validation import validate_k, validate_path, validate_query
+
 def search(
     query: str,
     k: int = 5,
     index_path: str = "data/processed/custom_bm25/index.json",
     output_path: str = "data/output/search_results/search.json"
 ) -> None:
+
+    validate_query(query)
+    validate_k(k)
+    validate_path(index_path)
+    validate_path(output_path)
 
     index = load_index(index_path)
     results = bm25_search(query,index.scores,k)
@@ -272,6 +279,9 @@ def search(
     print(f"results saved successfully: {output_path}")
 
 def load_dataset(dataset_path: str) -> RagDataset:
+
+    validate_path(dataset_path)
+
     path = Path(dataset_path)
     content = path.read_text(encoding="utf-8")
     return RagDataset.model_validate_json(content)
