@@ -21,7 +21,6 @@ def build_context(sources: list[MinimalSource]) -> str:
     contexts: list[str] = []
     for source in sources:
         text = extract_source_text(source)
-        output = "\n\n".join(text)
         contexts.append(f"Source : {source.file_path}\n{text}")
     return "\n\n".join(contexts)
 
@@ -74,5 +73,21 @@ def load_model():
     
     return model
 
-model = load_model()
-print(model.device)
+tokenizer = load_tokenizer()
+# model = load_model()
+
+
+def format_prompt(tokenizer, prompt: str) -> str:
+    messags = [
+        "role": "user",
+        "content": prompt
+    ]
+
+    inputs = tokenizer.apply_chat_template(
+        messags,
+        tokenize=False,
+        enable_thinking=False,
+        add_generation_prompt=True
+    )
+
+    return inputs
