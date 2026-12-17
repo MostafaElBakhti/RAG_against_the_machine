@@ -38,7 +38,7 @@ def build_prompt(query: str, context: str) -> str:
     context:
     {context}
 
-    Qusetion:
+    Question:
     {query}
 
     Answer:
@@ -73,15 +73,15 @@ def load_model():
     
     return model
 
-tokenizer = load_tokenizer()
+# tokenizer = load_tokenizer()
 # model = load_model()
 
 
 def format_prompt(tokenizer, prompt: str) -> str:
-    messags = [
+    messags = {
         "role": "user",
         "content": prompt
-    ]
+    }
 
     inputs = tokenizer.apply_chat_template(
         messags,
@@ -91,3 +91,23 @@ def format_prompt(tokenizer, prompt: str) -> str:
     )
 
     return inputs
+
+
+def prepare_inputs(tokenizer, model, prompt) :
+    inputs = tokenizer(
+        prompt,
+        return_tensors="pt",
+        add_special_tokens=False
+    )
+
+    return inputs.to(model.device)
+
+
+def generate_tokens(model, inputs, max_new_tokens: int = 512):
+    with torch.inference_mode():
+        output_ids = model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens
+        )
+
+    return output_ids
