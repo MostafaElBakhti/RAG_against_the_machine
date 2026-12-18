@@ -2,6 +2,7 @@ from .models import MinimalSource
 from pathlib import Path
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import torch
+from .bm25 import bm25_search, load_index, retrieve_sources
 
 
 def extract_source_text(source: MinimalSource) -> str:
@@ -44,16 +45,16 @@ def build_prompt(query: str, context: str) -> str:
     Answer:
     """.strip()
 
-test = [MinimalSource(
-    file_path="data/raw/vllm-0.10.1/tests/worker/test_swap.py",
-    first_character_index = 2290,
-    last_character_index = 3040
-),
-MinimalSource(
-    file_path="data/raw/vllm-0.10.1/tests/worker/test_swap.py",
-    first_character_index = 2290,
-    last_character_index = 3040
-)]
+# test = [MinimalSource(
+#     file_path="data/raw/vllm-0.10.1/tests/worker/test_swap.py",
+#     first_character_index = 2290,
+#     last_character_index = 3040
+# ),
+# MinimalSource(
+#     file_path="data/raw/vllm-0.10.1/tests/worker/test_swap.py",
+#     first_character_index = 2290,
+#     last_character_index = 3040
+# )]
 
 # text = build_context(test)
 # test = build_prompt("what is the turn of gpu", text)
@@ -78,13 +79,12 @@ def load_model():
 
 
 def format_prompt(tokenizer, prompt: str) -> str:
-    messags = {
-        "role": "user",
-        "content": prompt
-    }
+    messages = [
+        {"role": "user", "content": prompt}
+    ]
 
     inputs = tokenizer.apply_chat_template(
-        messags,
+        messages,
         tokenize=False,
         enable_thinking=False,
         add_generation_prompt=True
@@ -111,3 +111,52 @@ def generate_tokens(model, inputs, max_new_tokens: int = 512):
         )
 
     return output_ids
+
+# def generate_tokens(model, inputs, max_new_tokens: int = 512):
+#     return model.generate(**inputs, max_new_tokens=max_new_tokens)
+
+def answer_question(
+    query: str,
+    results: list[tuple[int, float]],
+    index,
+    tokenizer,
+    model
+) -> str:
+
+    sources = retrieve_sources(results[:5], index)
+
+    context = build_context(sources)
+    prompt = build_prompt(query, context)
+    formatted_prompt = format_prompt(tokenizer, prompt)
+
+    inputs = prepare_inputs(tokenizer, model, formatted_prompt)
+    output_ids = generate_tokens(model, inputs)
+
+    generated_ids = output_ids[0][inputs["input_ids"].shape[1]:]
+
+    return tokenizer.decode(generated_ids, skip_special_tokens=True)
+
+if __name__ == "__main__":
+    query = "How does vLLM manage GPU memory?"
+
+    # 1. Load BM25 index
+    index = load_index("data/processed/custom_bm25/index.json")
+
+    # 2. Search for relevant documents
+    results = bm25_search(query, index.scores, k=5)
+
+    # 3. Load Qwen
+    tokenizer = load_tokenizer()
+    model = load_model()
+
+    # 4. Generate answer using retrieved sources
+    answer = answer_question(
+        query,
+        results,
+        index,
+        tokenizer,
+        model
+    )
+
+    print(f"\nQuestion: {query}")
+    print(f"\nAnswer: {answer}")
