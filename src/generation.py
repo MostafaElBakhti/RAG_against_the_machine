@@ -2,7 +2,6 @@ from .models import MinimalSource
 from pathlib import Path
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import torch
-from .bm25 import bm25_search, load_index, retrieve_sources
 
 
 def extract_source_text(source: MinimalSource) -> str:
@@ -117,13 +116,10 @@ def generate_tokens(model, inputs, max_new_tokens: int = 512):
 
 def answer_question(
     query: str,
-    results: list[tuple[int, float]],
-    index,
+    sources: list[MinimalSource],
     tokenizer,
     model
 ) -> str:
-
-    sources = retrieve_sources(results[:5], index)
 
     context = build_context(sources)
     prompt = build_prompt(query, context)
@@ -136,27 +132,27 @@ def answer_question(
 
     return tokenizer.decode(generated_ids, skip_special_tokens=True)
 
-if __name__ == "__main__":
-    query = "How does vLLM manage GPU memory?"
+# if __name__ == "__main__":
+#     query = "How does vLLM manage GPU memory?"
 
-    # 1. Load BM25 index
-    index = load_index("data/processed/custom_bm25/index.json")
+#     # 1. Load BM25 index
+#     index = load_index("data/processed/custom_bm25/index.json")
 
-    # 2. Search for relevant documents
-    results = bm25_search(query, index.scores, k=5)
+#     # 2. Search for relevant documents
+#     results = bm25_search(query, index.scores, k=5)
 
-    # 3. Load Qwen
-    tokenizer = load_tokenizer()
-    model = load_model()
+#     # 3. Load Qwen
+#     tokenizer = load_tokenizer()
+#     model = load_model()
 
-    # 4. Generate answer using retrieved sources
-    answer = answer_question(
-        query,
-        results,
-        index,
-        tokenizer,
-        model
-    )
+#     # 4. Generate answer using retrieved sources
+#     answer = answer_question(
+#         query,
+#         results,
+#         index,
+#         tokenizer,
+#         model
+#     )
 
-    print(f"\nQuestion: {query}")
-    print(f"\nAnswer: {answer}")
+#     print(f"\nQuestion: {query}")
+#     print(f"\nAnswer: {answer}")

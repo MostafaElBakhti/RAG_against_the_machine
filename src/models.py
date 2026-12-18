@@ -39,3 +39,10 @@ class RagDataset(BaseModel):
 class BM25Index(BaseModel):
     scores: dict[str, dict[int, float]]
     sources: list[MinimalSource]
+
+class MinimalAnswer(MinimalSearchResults):
+    answer: str
+
+class StudentSearchResultsAndAnswer(BaseModel):
+    search_results: list[MinimalAnswer]
+    k: int
