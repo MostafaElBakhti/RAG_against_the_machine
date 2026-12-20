@@ -16,7 +16,6 @@ import re
 
 
 # print(tokenize(documents))
-text = "C C++ C# x = 1" 
 
 # def tokenize(text: str) -> list[str]:
 #     return re.findall(r"\w{2,}", text.lower())
