@@ -1,5 +1,3 @@
-import bm25s
-
 # def bm25_algo(documents: list[str]) -> bm25s.BM25:
 #     """Build and return a BM25 index."""
 #     tokens = bm25s.tokenize(documents)
@@ -16,10 +14,8 @@ from collections import Counter
 import math
 from src.tokenizer import tokenize
 from src.models import BM25Index, StudentSearchResults
-import json
 from pathlib import Path
 from src.models import MinimalSource
-
 
 tokens = [
     [ 'gpu' ,'contributing', 'align', 'vllm'],
@@ -50,8 +46,6 @@ def bm25_indexing(tokens: list[list[str]]):
             1 + (document_count - df + 0.5) / (df + 0.5)
         )
     # print(idf)
-
-
 
     # /******************************
     k1 = 1.5
@@ -88,7 +82,10 @@ def bm25_search(query , index, k: int = 5) :
     
     document_scores_list = list(document_scores.items())
     
-    sorted_document_scores = sorted(document_scores_list,key=lambda item: item[1]  ,reverse=True)
+    sorted_document_scores = sorted(
+        document_scores_list,
+        key=lambda item: item[1],
+        reverse=True)
     return sorted_document_scores[:k]
 
 
