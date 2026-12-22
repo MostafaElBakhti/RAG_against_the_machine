@@ -254,16 +254,16 @@ from src.validation import validate_k, validate_path, validate_query
 def search(
     query: str,
     k: int = 5,
-    index_path: str = "data/processed/custom_bm25/index.json",
+    input_index_path: str = "data/processed/custom_bm25/index.json",
     output_path: str = "data/output/search_results/search.json"
 ) -> None:
 
     validate_query(query)
     validate_k(k)
-    validate_path(index_path)
+    validate_path(input_index_path)
     validate_path(output_path)
 
-    index = load_index(index_path)
+    index = load_index(input_index_path)
     results = bm25_search(query,index.scores,k)
     retrieved_sources = retrieve_sources(results, index)
     minimal_search_res = MinimalSearchResults(
@@ -278,8 +278,8 @@ def search(
     save_search_results(student_search_res, output_path)
     print(f"results saved successfully: {output_path}")
 
-def load_dataset(dataset_path: str) -> RagDataset:
 
+def load_dataset(dataset_path: str) -> RagDataset:
     validate_path(dataset_path)
 
     path = Path(dataset_path)
@@ -290,11 +290,11 @@ def search_dataset(
     dataset_path: str,
     k: int = 5,
     save_directory: str = "data/output/search_results/UnansweredQuestions",
-    index_path: str = "data/processed/custom_bm25/index.json"
+    input_index_path: str = "data/processed/custom_bm25/index.json"
 ) -> None:
 
     dataset = load_dataset(dataset_path)
-    index = load_index(index_path)
+    index = load_index(input_index_path)
 
     search_results: list[MinimalSearchResults] = []
     for chunk in tqdm(dataset.rag_questions, desc="Retrieving sources"):
@@ -306,8 +306,6 @@ def search_dataset(
             retrieved_sources= retrieved_sources
         )
         search_results.append(minimal_search_result)
-        # print(search_results)
-    # print(len(search_results))
 
     student_search_result = StudentSearchResults(
         search_results=search_results,

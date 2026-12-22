@@ -22,7 +22,7 @@ from .bm25 import bm25_indexing, save_index, load_index, bm25_search, retrieve_s
 def index(
     max_chunk_size: int = 2000,
     raw_directory: str = "data/raw",
-    index_path: str = "data/processed/custom_bm25/index.json"
+    output_index_path: str = "data/processed/custom_bm25/index.json"
 ) -> None:
     directory = Path(raw_directory)
 
@@ -89,7 +89,7 @@ def index(
     scores = bm25_indexing(tokens)
     index = BM25Index(scores=scores, sources=sources)
 
-    save_index(index, index_path)
+    save_index(index, output_index_path)
 
 
 def answer(

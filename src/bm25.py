@@ -69,13 +69,13 @@ def bm25_indexing(tokens: list[list[str]]):
     return results
 
 
-def bm25_search(query , index, k: int = 5) :
+def bm25_search(query , scores, k: int = 5) -> list[tuple[int, float]] :
     query_tokens = tokenize(query)
     # print(query_tokens)
     document_scores = {}
     for token in query_tokens:
-        if token in index:
-            for document_id ,score in index[token].items():
+        if token in scores:
+            for document_id ,score in scores[token].items():
                 document_scores[document_id] = (
                     document_scores.get(document_id, 0) + score
                 )

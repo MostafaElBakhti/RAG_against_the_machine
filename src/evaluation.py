@@ -119,15 +119,3 @@ def evaluate(
     result = calculate_dataset_recall(dataset, student_search_results, k)
 
     print(f"Recall@{k}: {result:.2%}")
-
-# expected = MinimalSource(
-#     file_path="data/raw/gpu.py",
-#     first_character_index=100,
-#     last_character_index=300
-# )
-
-# retrieved = MinimalSource(
-#     file_path="data/raw/gpu.py",
-#     first_character_index=200,
-#     last_character_index=400
-# )
