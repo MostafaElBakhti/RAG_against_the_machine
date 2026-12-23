@@ -1,0 +1,21 @@
+{
+  "k": 2,
+  "search_results": [
+    {
+      "question_id": "q1",
+      "question": "What is the capital of Morocco?",
+      "retrieved_sources": [
+        {"file_path": "italy.txt", "first_character_index": 0, "last_character_index": 20},
+        {"file_path": "morocco.txt", "first_character_index": 10, "last_character_index": 30}
+      ]
+    },
+    {
+      "question_id": "q2",
+      "question": "What are the capitals of France and Spain?",
+      "retrieved_sources": [
+        {"file_path": "france.txt", "first_character_index": 0, "last_character_index": 30},
+        {"file_path": "spain.txt", "first_character_index": 50, "last_character_index": 70}
+      ]
+    }
+  ]
+}

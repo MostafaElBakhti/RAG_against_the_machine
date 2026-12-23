@@ -1,0 +1,21 @@
+{
+  "rag_questions": [
+    {
+      "question_id": "q1",
+      "question": "What is the capital of Morocco?",
+      "answer": "Rabat",
+      "sources": [
+        {"file_path": "morocco.txt", "first_character_index": 10, "last_character_index": 30}
+      ]
+    },
+    {
+      "question_id": "q2",
+      "question": "What are the capitals of France and Spain?",
+      "answer": "Paris and Madrid",
+      "sources": [
+        {"file_path": "france.txt", "first_character_index": 0, "last_character_index": 20},
+        {"file_path": "spain.txt", "first_character_index": 0, "last_character_index": 20}
+      ]
+    }
+  ]
+}

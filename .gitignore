@@ -9,6 +9,7 @@ __pycache__/
 venv/
 env/
 ENV/
+/src/example.txt
 
 # Environment variables and secrets
 .env
