@@ -71,3 +71,11 @@ subject.pdf
 /moulinette.zip
 /test/results.json
 /test.py
+
+# Local study examples and code explorer
+/apah/
+/code-map/
+
+# Playwright session files and screenshots
+/.playwright-cli/
+/output/playwright/
