@@ -10,7 +10,7 @@ venv/
 env/
 ENV/
 /src/example.txt
-/test
+/test/
 
 # Environment variables and secrets
 .env

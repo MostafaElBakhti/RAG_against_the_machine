@@ -106,7 +106,8 @@ def generate_tokens(model, inputs, max_new_tokens: int = 512):
     with torch.inference_mode():
         output_ids = model.generate(
             **inputs,
-            max_new_tokens=max_new_tokens
+            max_new_tokens=max_new_tokens,
+            # do_sample=False
         )
 
     return output_ids
@@ -121,6 +122,7 @@ def answer_question(
     model
 ) -> str:
 
+    # context = build_context(sources[:1])
     context = build_context(sources)
     prompt = build_prompt(query, context)
     formatted_prompt = format_prompt(tokenizer, prompt)
