@@ -98,7 +98,7 @@ def answer(
     index_path: str = "data/processed/custom_bm25/index.json",
     output_path: str = "data/output/search_results_and_answer/answer.json",
 ) -> str:
-    """Generate an answer and save it with its sources."""
+    """Save the answer and sources to a file or to answer.json in a directory."""
     validate_query(query)
     validate_k(k)
     validate_path(index_path)
@@ -125,10 +125,16 @@ def answer(
     response = StudentSearchResultsAndAnswer(search_results=[entry], k=k)
 
     path = Path(output_path)
+    if (
+        path.is_dir()
+        or output_path.endswith(("/", "\\"))
+        or (not path.suffix and not path.exists())
+    ):
+        path = path / "answer.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(response.model_dump_json(indent=4), encoding="utf-8")
 
-    return answer_text
+    return f"the answer : \n {answer_text}"
 
 from tqdm import tqdm
 from .evaluation import evaluate, load_search_results
@@ -199,82 +205,3 @@ if __name__ == "__main__":
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
 
-
-
-
-
-
-
-
-
-
-
-
-
-# from tqdm import tqdm
-# from .evaluation import evaluate, load_search_results
-
-# Then add the function above the Fire setup:
-
-# def answer_dataset(
-#     student_search_results_path: str,
-#     save_directory: str,
-# ) -> None:
-#     """Generate answers from saved search results."""
-#     validate_path(save_directory)
-#     search_results = load_search_results(student_search_results_path)
-#     validate_k(search_results.k)
-
-#     from .generation import answer_question, load_model, load_tokenizer
-
-#     tokenizer = None
-#     model = None
-#     answers: list[MinimalAnswer] = []
-
-#     for entry in tqdm(search_results.search_results, desc="Generating answers"):
-#         if entry.retrieved_sources:
-#             if model is None:
-#                 tokenizer = load_tokenizer()
-#                 model = load_model()
-
-#             answer_text = answer_question(
-#                 entry.question,
-#                 entry.retrieved_sources,
-#                 tokenizer,
-#                 model,
-#             )
-#         else:
-#             answer_text = "I couldn't find relevant context in the indexed files."
-
-#         answers.append(
-#             MinimalAnswer(
-#                 question_id=entry.question_id,
-#                 question=entry.question,
-#                 retrieved_sources=entry.retrieved_sources,
-#                 answer=answer_text,
-#             )
-#         )
-
-#     response = StudentSearchResultsAndAnswer(
-#         search_results=answers,
-#         k=search_results.k,
-#     )
-
-#     filename = Path(student_search_results_path).name
-#     output_path = Path(save_directory) / filename
-#     output_path.parent.mkdir(parents=True, exist_ok=True)
-#     output_path.write_text(response.model_dump_json(indent=4), encoding="utf-8")
-#     print(f"Answers saved to {output_path}")
-
-
-
-
-    # selected_chunks = chunks
-
-    # documents = [item.text for item in selected_chunks]
-
-    # retriever = bm25_algo(documents)
-
-    # chunk_dicts = [item.model_dump() for item in selected_chunks]
-
-    # retriever.save("data/processed/bm25", corpus=chunk_dicts)

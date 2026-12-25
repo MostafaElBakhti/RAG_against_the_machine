@@ -92,9 +92,9 @@ def format_prompt(tokenizer, prompt: str) -> str:
     return inputs
 
 
-def prepare_inputs(tokenizer, model, prompt) :
+def prepare_inputs(tokenizer, model, formatted_prompt) :
     inputs = tokenizer(
-        prompt,
+        formatted_prompt,
         return_tensors="pt",
         add_special_tokens=False
     )
@@ -122,7 +122,7 @@ def answer_question(
     model
 ) -> str:
 
-    # context = build_context(sources[:1])
+    # context = build_context(sources[:1])3
     context = build_context(sources)
     prompt = build_prompt(query, context)
     formatted_prompt = format_prompt(tokenizer, prompt)
