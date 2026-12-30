@@ -16,7 +16,8 @@ def split_parent_chunk(
 
     token_count = count_tokens(model, text)
 
-    if token_count <= model.max_seq_length:
+    # Keep the 256-token retrieval threshold even when the encoder supports more.
+    if token_count <= 256:
         return [text]
 
     encoded = model.tokenizer(

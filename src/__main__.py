@@ -129,15 +129,56 @@ def answer_dataset(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(response.model_dump_json(indent=4), encoding="utf-8")
     print(f"Answers saved to {output_path}")
+
+def semantic_index(
+    max_chunk_size: int = 2000,
+    raw_directory: str = "data/raw",
+    output_directory: str = "data/processed/semantic_bge",
+) -> None:
+
+    validate_chunk_size(max_chunk_size)
+    validate_path(raw_directory)
+    validate_path(output_directory)
+
+    from .bonus.embeddings import semantic_index as build_index
+
+    build_index(max_chunk_size, raw_directory, output_directory)
         
-    
+def semantic_search(
+    query: str,
+    k: int = 5,
+    input_index_path: str = "data/processed/semantic_bge",
+    output_path: str = "data/output/semantic/search.json",
+) -> None:
+    from .bonus.search import search as run_search
+
+    run_search(query, k, input_index_path, output_path)
+
+def semantic_search_dataset(
+    dataset_path: str,
+    k: int = 5,
+    save_directory: str = "data/output/semantic/UnansweredQuestions",
+    input_index_path: str = "data/processed/semantic_bge",
+) -> None:
+
+    from .bonus.search import search_dataset as run_search_dataset
+
+    run_search_dataset(
+        dataset_path,
+        k,
+        save_directory,
+        input_index_path,
+    )
 
 if __name__ == "__main__":
     try:
         fire.Fire({
             "index": index,
             "search": search,
+            "semantic_search": semantic_search,
+            "semantic_index": semantic_index,
             "search_dataset": search_dataset,
+            "semantic_search_dataset": semantic_search_dataset,
             "evaluate": evaluate,
             "answer": answer,
             "answer_dataset": answer_dataset

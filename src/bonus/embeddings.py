@@ -7,15 +7,11 @@ import json
 from .semantic_chunker import build_children, count_tokens
 import time
 
-
+MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
 
 def load_embedding_model() -> SentenceTransformer:
-    model = SentenceTransformer(
-        "sentence-transformers/all-MiniLM-L6-v2",
-        device="cpu"
-    )
-    return model
+    return SentenceTransformer(MODEL_NAME, device="cpu")
 
 
 def cosine_similarity(a, b):
@@ -59,7 +55,7 @@ def save_semantic_index(chunks, child_embeddings, parent_ids, directory: str):
     np.save(path / "embeddings.npy", child_embeddings)
 
     metadata = {
-        "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_name": MODEL_NAME,
         "parent_ids": parent_ids,
         "sources": [
             chunk.source.model_dump()
@@ -90,7 +86,7 @@ def load_semantic_index(directory: str):
 def semantic_index(
     max_chunk_size: int = 2000,
     raw_directory: str = "data/raw",
-    output_directory: str = "data/processed/semantic"
+    output_directory: str = "data/processed/semantic_bge"
 ) -> None:
 
     chunks = collect_chunks(raw_directory, max_chunk_size)
@@ -124,5 +120,5 @@ def semantic_index(
 if __name__ == "__main__":
     semantic_index(
         raw_directory="data/raw/vllm-0.10.1/docs/getting_started",
-        output_directory="data/processed/semantic_test",
+        output_directory="data/processed/semantic_bge_test",
     )
