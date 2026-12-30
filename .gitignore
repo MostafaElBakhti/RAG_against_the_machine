@@ -67,6 +67,7 @@ indexes/
 subject.pdf
 
 # Local grading materials and results
+/exams/
 /RAG_against_the_machine_name_removed.html
 /moulinette
 /moulinette-*
@@ -75,6 +76,9 @@ subject.pdf
 /test.py
 
 # Local study examples and code explorer
+/bm25_step_by_step.md
+/hello.md
+/src/custom_bm25.py
 /apah/
 /code-map/
 
