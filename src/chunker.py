@@ -1,6 +1,8 @@
 import ast
 import sys
 from markdown_it import MarkdownIt
+from pathlib import Path
+from .models import Chunk, MinimalSource
 
 
 def validate_chunk_size(max_chunk_size: int) -> None:
@@ -247,3 +249,65 @@ def generic_text_chunks(
         ranges.append((start, end))
 
     return pack_ranges(content, ranges, max_chunk_size)
+
+
+
+
+def collect_chunks(
+    raw_directory: str = "data/raw",
+    max_chunk_size: int = 2000,
+) -> list[Chunk]:
+
+    directory = Path(raw_directory)
+
+    validate_chunk_size(max_chunk_size)
+
+    if not directory.is_dir():
+        raise ValueError(f"Invalid directory: {directory}")
+
+    chunks: list[Chunk] = []
+
+    for file_path in directory.rglob("*"):
+        
+        if not file_path.is_file():
+            continue
+        
+        try:
+            content = file_path.read_text(encoding="utf-8")
+
+        except UnicodeDecodeError:
+            continue
+
+        except OSError as error:
+            print(f"Cannot read {file_path}: {error}")
+            continue
+        
+        if "\x00" in content or not content.strip():
+            continue
+
+        if file_path.suffix.lower() == ".py":
+            ranges = python_chunks(content, max_chunk_size)
+
+        elif file_path.suffix.lower() == ".md":
+            ranges = markdown_chunks(content, max_chunk_size)
+
+        else:
+            ranges = generic_text_chunks(content, max_chunk_size)
+            
+        for start, end in ranges:
+            
+            chunk = content[start:end]
+
+            source = MinimalSource(
+                # file_path=str(file_path),
+                file_path=file_path.as_posix(),
+                first_character_index=start,
+                last_character_index=end
+                )
+
+            indexed_chunk = Chunk(
+                source= source,
+                text= chunk
+            )
+            chunks.append(indexed_chunk)
+    return chunks

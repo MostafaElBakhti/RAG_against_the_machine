@@ -1,5 +1,4 @@
 from sentence_transformers import SentenceTransformer
-from .embeddings import load_embedding_model
 
 def count_tokens(model: SentenceTransformer, text: str) -> int:
     tokens = model.tokenizer.encode(
@@ -43,9 +42,25 @@ def split_parent_chunk(
         child_text = text[start:end]
         children.append(child_text)
 
+    return children 
 
+def build_children(model, chunks):
+
+    child_texts = []
+    parent_ids = []
+
+    for parent_id, chunk in enumerate(chunks):
+        children = split_parent_chunk(model, chunk.text)  ## list of child
+
+        for child in children:
+            child_texts.append(child)
+            parent_ids.append(parent_id)
+
+    return child_texts, parent_ids
 
 if __name__ == "__main__":
+    from .embeddings import load_embedding_model
+
     model = load_embedding_model()
 
     text = "How do I install Python?" * 100
