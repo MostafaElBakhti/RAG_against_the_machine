@@ -170,18 +170,36 @@ def semantic_search_dataset(
         input_index_path,
     )
 
+def hybrid_search(
+    query: str,
+    k: int = 5,
+    bm25_index_path: str = "data/processed/custom_bm25/index.json",
+    semantic_index_path: str = "data/processed/semantic_bge",
+    output_path: str = "data/output/hybrid/search.json",
+) -> None:
+    from .bonus.hybrid_search import hybrid_search as run_hybrid
+    run_hybrid(
+        query,
+        k,
+        bm25_index_path,
+        semantic_index_path,
+        output_path,
+    )
+
+
 if __name__ == "__main__":
     try:
         fire.Fire({
             "index": index,
             "search": search,
-            "semantic_search": semantic_search,
             "semantic_index": semantic_index,
+            "semantic_search": semantic_search,
             "search_dataset": search_dataset,
             "semantic_search_dataset": semantic_search_dataset,
             "evaluate": evaluate,
             "answer": answer,
-            "answer_dataset": answer_dataset
+            "answer_dataset": answer_dataset,
+            "hybrid_search": hybrid_search
         })
     except (ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)

@@ -99,15 +99,11 @@ def semantic_index(
     child_texts, parent_ids = build_children(model, chunks)
 
 
-    start = time.perf_counter()
     child_embeddings = model.encode(
         child_texts,
         batch_size=128,
         show_progress_bar=True,
     )
-    end = time.perf_counter()
-    print(f"Encoding time: {end - start:.2f} seconds")
-    print(f"Embeddings shape: {child_embeddings.shape}")
 
     save_semantic_index(
         chunks,
@@ -117,8 +113,8 @@ def semantic_index(
     )
 
 
-if __name__ == "__main__":
-    semantic_index(
-        raw_directory="data/raw/vllm-0.10.1/docs/getting_started",
-        output_directory="data/processed/semantic_bge_test",
-    )
+# if __name__ == "__main__":
+#     semantic_index(
+#         raw_directory="data/raw/vllm-0.10.1/docs/getting_started",
+#         output_directory="data/processed/semantic_bge_test",
+#     )
